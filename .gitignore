@@ -1,0 +1,12 @@
+*.dll
+*.o
+*.obj
+*.bmp
+*.dxbc
+*.asm
+*.zip
+dumps/
+shots/
+build/
+ffxv_opt_report.txt
+frame_trace.txt
