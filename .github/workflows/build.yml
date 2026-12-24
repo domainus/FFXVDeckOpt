@@ -3,20 +3,34 @@ name: Build FFXVDeckOpt
 on:
   push:
     branches: [ main ]
+    paths-ignore: ["**.md"]
   pull_request:
     branches: [ main ]
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install MinGW-w64
-        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+        # The win32 thread model is what x86_64-w64-mingw32-g++ already meant with both installed.
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update # skip rebuilding the manual index
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++-mingw-w64-x86-64-win32
       - name: Build d3d11.dll
         run: chmod +x build.sh && ./build.sh
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: FFXVDeckOpt-d3d11
           path: |
